@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Shift {
+  id               String           @id @default(cuid())
+  date             String
+  label            String           @default("Frühschicht")
+  handoverAt       String?
+  handoverNote     String?
+  handoverInformed Boolean?
+  handoverOpen     String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  tasks            Task[]
+  events           TimelineEvent[]
+
+  @@unique([date, label])
+}
+
+model Task {
+  id       String           @id @default(cuid())
+  clientId String
+  shiftId  String
+  title    String
+  place    String
+  status   String
+  priority String?
+  origin   String
+  note     String?
+  spotId   String?
+  sort     Int              @default(0)
+  shift    Shift            @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  steps    Step[]
+  events   TimelineEvent[]
+
+  @@unique([shiftId, clientId])
+}
+
+model Step {
+  id       String  @id @default(cuid())
+  clientId String
+  taskId   String
+  kind     String
+  label    String
+  hint     String?
+  done     Boolean @default(false)
+  doneAt   String?
+  notedAt  String?
+  sort     Int     @default(0)
+  task     Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  media    Media[]
+
+  @@unique([taskId, clientId])
+}
+
+model TimelineEvent {
+  id       String  @id @default(cuid())
+  clientId String
+  shiftId  String
+  taskId   String?
+  at       String
+  label    String
+  sort     Int     @default(0)
+  shift    Shift   @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  task     Task?   @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  media    Media?
+
+  @@unique([shiftId, clientId])
+}
+
+model Media {
+  id         String          @id @default(cuid())
+  clientId   String
+  stepId     String?
+  eventId    String?         @unique
+  kind       String
+  uri        String
+  seconds    Int             @default(0)
+  transcript String?
+  at         String?
+  step       Step?           @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  event      TimelineEvent?  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
