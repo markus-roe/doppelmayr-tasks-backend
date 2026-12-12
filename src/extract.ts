@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { ExtractionProvider, VoiceContext, VoiceExtraction } from './types.js';
 
 const extractionSchema = z.object({
-  anlage: z.string().describe('Ort oder Anlage, z. B. 6-CLD Schneefeld, Stütze 4, Bergstation'),
+  anlage: z.string().describe('Ort oder Anlage, z. B. Stulleckbahn, Talstation, Mittelstation, Bergstation'),
   title: z.string().describe('Kurzer Aufgabentitel für die Schichtliste, Deutsch, ohne Punkt'),
   massnahme: z.string().describe('Eine Zeile: was tun oder was festgehalten wurde'),
   checks: z
@@ -53,7 +53,7 @@ function promptFor(transcript: string, context?: VoiceContext) {
         ? 'Störung / Vorfall. checks = Sichern und Beheben. doneChecks leer.'
         : `Notiz zu einer bestehenden Aufgabe. Keine neue Aufgabe anlegen.
 doneChecks: wenn er Arbeit als erledigt nennt (auch Vergangenheit: enteist, geschmiert, geprüft, „wurde …“, „ist …“), den OFFENEN Schritt mit dem Originaltext aus der Liste eintragen.
-Beispiel: Transkript „Reibrad wurde enteist“, offener Schritt „Reibrad enteisen“ → doneChecks: ["Reibrad enteisen"].
+Beispiel: Transkript „Riemen ist geprüft“, offener Schritt „Riemenspannung prüfen“ → doneChecks: ["Riemenspannung prüfen"].
 Nicht alle Schritte abhaken, nur die genannten. checks nur für extra Arbeit, die nicht schon in der Liste steht.
 Offene Schritte:
 ${open.length ? open.map((item) => `- ${item}`).join('\n') : '- keine'}`;

@@ -23,15 +23,37 @@ const ALLOWED = new Set([
   'application/octet-stream',
 ]);
 
-const DEMO: VoiceResult = {
-  transcript:
-    'Hier Bergstation 6-CLD Schneefeld. Reibrad Stütze 4 stark vereist, rutscht durch. Bereich ist abgesperrt, wir enteisen und fahren dann Leerrunden.',
-  extraction: {
-    anlage: '6-CLD Schneefeld',
-    massnahme: 'Sichern, enteisen, Probelauf',
-    title: 'Reibrad Stütze 4 enteisen',
-    checks: ['Bereich sichern', 'Reibrad enteisen', 'Probelauf und Freigabe'],
-    hoch: true,
+const DEMO_BY_KIND: Record<VoiceKind, VoiceResult> = {
+  todo: {
+    transcript: 'Unter dem Lift an der Talstation liegen noch Skistöcke. Heute noch wegräumen.',
+    extraction: {
+      anlage: 'Talstation',
+      massnahme: 'Skistöcke wegräumen',
+      title: 'Skistöcke unter dem Lift wegräumen',
+      checks: ['Skistöcke wegräumen'],
+      hoch: false,
+    },
+  },
+  incident: {
+    transcript: 'Riemen an der Talstation ist gerissen. Betrieb kann nicht starten. Betriebsleiter informieren.',
+    extraction: {
+      anlage: 'Talstation',
+      massnahme: 'Sichern, Betriebsleiter informieren, Riemen tauschen',
+      title: 'Riemen Talstation gerissen',
+      checks: ['Bereich sichern', 'Betriebsleiter informieren', 'Riemen tauschen'],
+      hoch: true,
+    },
+  },
+  step: {
+    transcript: 'Riemenspannung und Reifen an der Talstation sind in Ordnung. Seil liegt richtig.',
+    extraction: {
+      anlage: 'Talstation',
+      massnahme: 'Kontrolle ohne Befund',
+      title: 'Morgenkontrolle Tal',
+      checks: [],
+      doneChecks: ['Riemenspannung prüfen', 'Reifendruck und Reifenkontrolle', 'Seil im Sichtfeld prüfen'],
+      hoch: false,
+    },
   },
 };
 
@@ -137,7 +159,7 @@ app.post('/api/voice/process', upload.single('audio'), async (req, res) => {
     if (!stt) parts.push('Transkription: DEEPGRAM_API_KEY oder OPENAI_API_KEY');
     if (!llm) parts.push('Extraktion: GEMINI_API_KEY oder OPENAI_API_KEY');
     const body: VoiceResult = {
-      ...DEMO,
+      ...DEMO_BY_KIND[context.kind ?? 'incident'],
       demo: true,
       audioIgnored: Boolean(file),
       warnung: `Demo — ${parts.join('. ')}.`,
